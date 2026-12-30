@@ -549,7 +549,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             items = parsed;
             return;
           }
@@ -560,13 +560,20 @@
       items = DEFAULT_ITEMS.map(item => ({ ...item }));
     }
 
-    function saveItems() {
+    function saveItemsLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
       } catch (e) {
         console.error('Error al guardar localStorage:', e);
       }
     }
+
+    window.saveItems = function saveItems() {
+      saveItemsLocal();
+      if (typeof window.__pushCloudState === 'function') {
+        window.__pushCloudState();
+      }
+    };
 
     function showToast(message) {
       toast.textContent = message;
@@ -699,7 +706,7 @@
           const item = items.find(i => i.id === id);
           if (!item) return;
           item.checked = e.target.checked;
-          saveItems();
+          window.saveItems();
           updateProgress();
           renderCategoryFilters();
           renderList();
@@ -730,7 +737,7 @@
           e.stopPropagation();
           const id = btn.getAttribute('data-delete-id');
           items = items.filter(i => i.id !== id);
-          saveItems();
+          window.saveItems();
           updateProgress();
           renderCategoryFilters();
           renderList();
@@ -822,7 +829,7 @@
         checked: false,
         custom: true
       });
-      saveItems();
+      window.saveItems();
       newItemName.value = '';
       newItemQty.value = '';
       addItemForm.classList.add('hidden');
@@ -847,7 +854,7 @@
       item.name = editItemName.value.trim();
       item.qty = editItemQty.value.trim();
       item.category = editItemCategory.value;
-      saveItems();
+      window.saveItems();
       editItemModal.classList.add('hidden');
       renderCategoryFilters();
       renderList();
@@ -858,7 +865,7 @@
     });
     btnConfirmReset.addEventListener('click', () => {
       items.forEach(i => { i.checked = false; });
-      saveItems();
+      window.saveItems();
       updateProgress();
       renderCategoryFilters();
       renderList();
@@ -961,13 +968,51 @@
       expenses = DEFAULT_EXPENSES.map(e => ({ ...e, customIds: [...(e.customIds || [])] }));
     }
 
-    function saveAccounts() {
+    function saveAccountsLocal() {
       try {
         localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify({ participants, expenses }));
       } catch (e) {
         console.error('Error al guardar cuentas:', e);
       }
     }
+
+    window.saveAccounts = function saveAccounts() {
+      saveAccountsLocal();
+      if (typeof window.__pushCloudState === 'function') {
+        window.__pushCloudState();
+      }
+    };
+
+    window.__applyCloudState = function applyCloudState(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.items)) {
+        items = data.items;
+        saveItemsLocal();
+        updateProgress();
+        renderCategoryFilters();
+        renderList();
+      }
+      if (Array.isArray(data.participants) && data.participants.length > 0) {
+        participants = data.participants.map(p => ({
+          ...p,
+          weight: Number(p.weight) === 0 ? 0.5 : (Number(p.weight) || (p.type === 'child' ? 0.5 : 1))
+        }));
+      }
+      if (Array.isArray(data.expenses)) {
+        expenses = data.expenses.map(e => ({ ...e, rule: e.rule === 'days' ? 'all' : e.rule }));
+      }
+      saveAccountsLocal();
+      renderAccountsAll();
+    };
+
+    window.__getCloudSnapshot = function getCloudSnapshot() {
+      return {
+        items,
+        participants,
+        expenses,
+        updatedAt: Date.now()
+      };
+    };
 
     function getExpenseShares(exp) {
       const shares = {};
@@ -1277,7 +1322,7 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-del-exp');
           expenses = expenses.filter(e => e.id !== id);
-          saveAccounts();
+          window.saveAccounts();
           renderAccountsAll();
           showToast('Gasto eliminado');
         });
@@ -1311,7 +1356,7 @@
           const p = participants.find(x => x.id === btn.getAttribute('data-toggle-alcohol'));
           if (p && p.type === 'adult') {
             p.alcohol = !p.alcohol;
-            saveAccounts();
+            window.saveAccounts();
             renderAccountsAll();
           } else {
             showToast('Los niños no consumen alcohol');
@@ -1324,7 +1369,7 @@
           const p = participants.find(x => x.id === sel.getAttribute('data-change-weight'));
           if (p) {
             p.weight = parseFloat(e.target.value);
-            saveAccounts();
+            window.saveAccounts();
             renderAccountsAll();
           }
         });
@@ -1338,7 +1383,7 @@
           }
           const id = btn.getAttribute('data-del-person');
           participants = participants.filter(x => x.id !== id);
-          saveAccounts();
+          window.saveAccounts();
           renderAccountsAll();
           showToast('Participante eliminado');
         });
@@ -1435,7 +1480,7 @@
       }
       expenseForm.reset();
       customSplitBox.classList.add('hidden');
-      saveAccounts();
+      window.saveAccounts();
       renderAccountsAll();
     });
 
@@ -1457,7 +1502,7 @@
         weight
       });
       addPersonForm.reset();
-      saveAccounts();
+      window.saveAccounts();
       renderAccountsAll();
       showToast('Participante agregado');
     });
@@ -1472,7 +1517,6 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // 👇 PEGÁ ACÁ TU CONFIGURACIÓN DE FIREBASE CUANDO LA CREES (ver guia_nube_tiempo_real.md)
     const MANUAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBogVo-LPjArCL_mYJPRfHauxykuYVxMa4",
       authDomain: "fin-de-anio-comarca.firebaseapp.com",
@@ -1496,6 +1540,7 @@
 
     if (firebaseConfig) {
       try {
+        setSyncStatus(false, 'Conectando a la nube...');
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -1513,66 +1558,47 @@
         if (user) {
           const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'estado', 'compartido');
           let isRemoteUpdate = false;
-
-          // Guardar en la nube cada vez que alguien modifica algo
-          const origSaveItems = window.saveItems;
-          const origSaveAccounts = window.saveAccounts;
+          let hasInitializedFromCloud = false;
 
           const pushState = async () => {
-            if (isRemoteUpdate || !auth.currentUser) return;
+            if (isRemoteUpdate || !auth.currentUser || !hasInitializedFromCloud) return;
             try {
-              await setDoc(sharedDocRef, {
-                items,
-                participants,
-                expenses,
-                updatedAt: Date.now()
-              }, { merge: true });
+              const snapshot = typeof window.__getCloudSnapshot === 'function'
+                ? window.__getCloudSnapshot()
+                : null;
+              if (!snapshot) return;
+              await setDoc(sharedDocRef, snapshot, { merge: false });
+              setSyncStatus(true, 'Sincronizado en vivo');
             } catch (err) {
               console.error('Error al sincronizar:', err);
               setSyncStatus(false, 'Error al guardar en la nube');
             }
           };
 
-          saveItems = () => {
-            if (typeof origSaveItems === 'function') origSaveItems();
-            pushState();
-          };
-          saveAccounts = () => {
-            if (typeof origSaveAccounts === 'function') origSaveAccounts();
-            pushState();
-          };
+          window.__pushCloudState = pushState;
 
-          // Escuchar cambios en vivo de otros celulares
           onSnapshot(sharedDocRef, (snap) => {
             if (!snap.exists()) {
+              hasInitializedFromCloud = true;
               pushState();
               return;
             }
             const data = snap.data();
             isRemoteUpdate = true;
-            if (Array.isArray(data.items) && data.items.length > 0) {
-              items = data.items;
-              updateProgress();
-              renderCategoryFilters();
-              renderList();
+            if (typeof window.__applyCloudState === 'function') {
+              window.__applyCloudState(data);
             }
-            if (Array.isArray(data.participants) && data.participants.length > 0) {
-              participants = data.participants;
-            }
-            if (Array.isArray(data.expenses)) {
-              expenses = data.expenses;
-            }
-            renderAccountsAll();
+            hasInitializedFromCloud = true;
             isRemoteUpdate = false;
             setSyncStatus(true, 'Sincronizado en vivo');
           }, (err) => {
             console.error('Error escuchando cambios:', err);
-            setSyncStatus(false, 'Sin conexión en vivo');
+            setSyncStatus(false, 'Sin conexión en vivo (revisá reglas Firestore)');
           });
         }
       } catch (e) {
         console.error('Error inicializando nube:', e);
-        setSyncStatus(false, 'Modo local (error de config)');
+        setSyncStatus(false, 'Modo local (revisá Auth Anónimo)');
       }
     }
   </script>
