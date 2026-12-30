@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fin de Año en el Campo — Lista y Menú</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #faf7f2;
+      color: #292524;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Ocultar scrollbar en filtros horizontales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Transición suave para ítems tachados */
+    .item-checked .item-text {
+      text-decoration: line-through;
+      color: #a8a29e;
+    }
+    .item-checked .item-qty {
+      color: #d6d3d1;
+    }
+    /* Checkbox personalizado grande para mobile */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.5rem;
+      height: 1.5rem;
+      border: 2px solid #d6d3d1;
+      border-radius: 0.5rem;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease-in-out;
+    }
+    .custom-checkbox:checked {
+      background-color: #15803d;
+      border-color: #15803d;
+      background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Header Principal -->
+  <header class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-amber-700 text-white shadow-md">
+    <div class="max-w-2xl mx-auto px-4 pt-6 pb-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider mb-1">31 Dic – 3 Ene · Uruguay</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">Fin de Año en el Campo 🌿🔥</h1>
+          <p class="text-emerald-50/90 text-sm mt-1">6 adultos + 3 niños (1, 4 y 8 años)</p>
+          <div id="syncBadge" class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full bg-black/20 text-[11px] font-semibold text-emerald-100">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+            <span id="syncText">Modo local (sin conectar nube)</span>
+          </div>
+        </div>
+        <button id="btnResetTop" type="button" title="Reiniciar checkboxes" class="shrink-0 bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/25 transition">
+          Reiniciar
+        </button>
+      </div>
+
+      <!-- Barra de Progreso (Visible en pestaña Lista) -->
+      <div id="progressContainer" class="mt-4 bg-black/20 rounded-2xl p-3 backdrop-blur-sm">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-1.5">
+          <span id="progressLabel">0 / 0 comprados</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Navegación por Pestañas -->
+      <nav class="mt-4 grid grid-cols-3 gap-1.5 bg-black/20 p-1 rounded-2xl">
+        <button id="tabShopping" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-emerald-900 shadow-sm truncate">
+          🛒 Lista
+        </button>
+        <button id="tabMenu" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-white/90 hover:text-white truncate">
+          🍽️ Menú
+        </button>
+        <button id="tabAccounts" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-white/90 hover:text-white truncate">
+          🧾 Cuentas / Tickets
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-2xl mx-auto px-4 mt-5">
+
+    <!-- ==================== PESTAÑA 1: LISTA DE COMPRAS ==================== -->
+    <section id="viewShopping" class="space-y-4">
+
+      <!-- Buscador y Agregar Ítem -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3.5 space-y-3">
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
+            <input id="searchInput" type="search" placeholder="Buscar (ej: asado, bidones, limón...)" class="w-full pl-9 pr-3 py-2.5 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition" />
+          </div>
+          <button id="btnToggleAdd" type="button" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-sm font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+            <span>＋</span>
+            <span class="hidden sm:inline">Agregar</span>
+          </button>
+        </div>
+
+        <!-- Formulario desplegable para agregar nuevo ítem -->
+        <form id="addItemForm" class="hidden pt-3 border-t border-stone-100 space-y-2.5">
+          <p class="text-xs font-bold text-stone-600 uppercase tracking-wide">Nuevo ítem personalizado</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="newItemName" type="text" required placeholder="Nombre del producto" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <input id="newItemQty" type="text" placeholder="Cantidad / nota (opcional)" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="newItemCategory" class="flex-1 px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <!-- Opciones dinámicas -->
+            </select>
+            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+              Guardar ítem
+            </button>
+          </div>
+        </form>
+
+        <!-- Filtros por categoría -->
+        <div id="categoryFilters" class="flex flex-wrap gap-2 pb-1">
+          <!-- Botones dinámicos -->
+        </div>
+      </div>
+
+      <!-- Filtro rápido: Mostrar pendientes / todos -->
+      <div class="flex items-center justify-between px-1">
+        <span id="filteredCount" class="text-xs font-medium text-stone-500">Mostrando todos los ítems</span>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 cursor-pointer select-none">
+          <input id="hideCheckedToggle" type="checkbox" class="rounded border-stone-300 text-emerald-700 focus:ring-emerald-600" />
+          Ocultar comprados
+        </label>
+      </div>
+
+      <!-- Contenedor de Categorías e Ítems -->
+      <div id="shoppingListContainer" class="space-y-4">
+        <!-- Renderizado dinámico con JS -->
+      </div>
+
+      <!-- Mensaje cuando no hay resultados -->
+      <div id="emptyState" class="hidden text-center py-10 bg-white rounded-2xl border border-stone-200/80">
+        <p class="text-3xl mb-2">🧐</p>
+        <p class="text-sm font-semibold text-stone-700">No encontramos ítems con ese filtro</p>
+        <button id="btnClearFilters" type="button" class="mt-3 text-xs font-bold text-emerald-700 hover:underline">Limpiar búsqueda y filtros</button>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: MENÚ DEL FIN DE SEMANA ==================== -->
+    <section id="viewMenu" class="hidden space-y-4">
+      <div class="bg-amber-50 border border-amber-200/70 rounded-2xl p-3.5 text-xs text-amber-900">
+        <p class="font-bold mb-1">ℹ️ Plan de comidas</p>
+        <p>El asado del 31 se calcula abundante para que sobre carne y poder calentar el 1º al mediodía. La Familia 1 (2 adultos + niños de 1 y 4) se retira el sábado 2 después del desayuno.</p>
+      </div>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 space-y-2.5">
+        <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">🔥 Jueves 31 de Diciembre</h2>
+        <div class="text-xs sm:text-sm space-y-1.5 text-stone-700">
+          <p><strong>Picada:</strong> Papas chips, maní, aceitunas y queso.</p>
+          <p><strong>Cena:</strong> Asado típico uruguayo (chorizo, salchicha parrillera, provolone, molleja, chinchulín, vacío, colita de cuadril/bife de vacío, asado de tira, costillar de cordero) + ensalada rusa, tomate, lechuga y limón.</p>
+          <p><strong>Postre:</strong> Helado y brindis.</p>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 space-y-2.5">
+        <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">☀️ Viernes 1 de Enero</h2>
+        <div class="text-xs sm:text-sm space-y-1.5 text-stone-700">
+          <p><strong>Desayuno / Merienda:</strong> Leche de caja, café instantáneo/Lactolate, cocoa, yogur, dulce de leche, manteca, frutas y panificados.</p>
+          <p><strong>Almuerzo:</strong> Sobras del asado del 31 + ensaladas.</p>
+          <p><strong>Cena:</strong> Pizzas caseras (muzzarella, jamón, aceitunas, morrón).</p>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 space-y-2.5">
+        <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">🌿 Sábado 2 de Enero</h2>
+        <div class="text-xs sm:text-sm space-y-1.5 text-stone-700">
+          <p><strong>Desayuno:</strong> Todos juntos (luego se retira la Familia 1).</p>
+          <p><strong>Almuerzo:</strong> Fideos moñitas con tuco de carne picada y queso rallado.</p>
+          <p><strong>Cena:</strong> Tarta de jamón y queso / pascualina o puerro + hamburguesas con ensalada.</p>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 space-y-2.5">
+        <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">🚗 Domingo 3 de Enero</h2>
+        <div class="text-xs sm:text-sm space-y-1.5 text-stone-700">
+          <p><strong>Desayuno:</strong> Resto de lácteos, café/cocoa, frutas y panificados.</p>
+          <p><strong>Almuerzo:</strong> Hamburguesas / sobras de tarta o pizzas antes de regresar.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: CUENTAS / TICKETS ==================== -->
+    <section id="viewAccounts" class="hidden space-y-4">
+
+      <!-- Sub-navegación interna de Cuentas -->
+      <div class="grid grid-cols-3 gap-1.5 bg-stone-200/70 p-1 rounded-2xl">
+        <button id="subTabTickets" type="button" class="sub-tab-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-white text-stone-900 shadow-sm">
+          🧾 Tickets
+        </button>
+        <button id="subTabExpenses" type="button" class="sub-tab-btn py-2 px-2 rounded-xl text-xs font-bold transition text-stone-600 hover:text-stone-900">
+          💸 Gastos
+        </button>
+        <button id="subTabPeople" type="button" class="sub-tab-btn py-2 px-2 rounded-xl text-xs font-bold transition text-stone-600 hover:text-stone-900">
+          👥 Grupo
+        </button>
+      </div>
+
+      <!-- Resumen Total Rápido -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3.5">
+          <p class="text-[11px] font-bold uppercase tracking-wide text-stone-500">Total gastado</p>
+          <p id="accTotalSpent" class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-0.5">$ 0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3.5">
+          <p class="text-[11px] font-bold uppercase tracking-wide text-stone-500">Gastos cargados</p>
+          <p id="accExpensesCount" class="text-xl sm:text-2xl font-extrabold text-stone-800 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- ===== SUB-VISTA: TICKETS Y SALDOS ===== -->
+      <div id="subViewTickets" class="space-y-4">
+        <!-- ¿Quién le paga a quién? -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-extrabold text-stone-800 flex items-center gap-2">
+              <span>🤝</span> ¿Quién le paga a quién?
+            </h2>
+            <span class="text-[11px] font-semibold text-stone-500">Transferencias mínimas</span>
+          </div>
+          <div id="settlementsList" class="space-y-2 text-sm">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+        <!-- Selector de vista: Por persona / Por familia -->
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold uppercase tracking-wide text-stone-500">Detalle de Tickets</span>
+          <div class="inline-flex bg-stone-200/70 p-0.5 rounded-xl">
+            <button id="ticketModePerson" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-sm transition">Persona</button>
+            <button id="ticketModeFamily" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-stone-600 transition">Familia</button>
+          </div>
+        </div>
+
+        <!-- Lista de Tickets -->
+        <div id="ticketsContainer" class="space-y-3">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <!-- ===== SUB-VISTA: GASTOS ===== -->
+      <div id="subViewExpenses" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="expenseFormTitle" class="text-sm sm:text-base font-extrabold text-stone-800">➕ Cargar nuevo gasto</h2>
+            <button id="btnCancelEditExpense" type="button" class="hidden text-xs font-bold text-stone-500 hover:text-stone-800">Cancelar edición</button>
+          </div>
+          <form id="expenseForm" class="space-y-3">
+            <input type="hidden" id="editExpenseId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-stone-600 mb-1">Descripción</label>
+                <input id="expDesc" type="text" required placeholder="Ej: Asado y achuras" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-600 mb-1">Monto ($ UYU)</label>
+                <input id="expAmount" type="number" min="1" step="1" required placeholder="Ej: 4500" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-stone-600 mb-1">Pagado por</label>
+                <select id="expPaidBy" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-stone-600 mb-1">Regla de reparto</label>
+                <select id="expSplitRule" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <option value="all">Todos por igual (según peso)</option>
+                  <option value="adults">Solo Adultos</option>
+                  <option value="alcohol">Solo quienes toman alcohol</option>
+                  <option value="no_alcohol">Sin alcohol / Bebidas generales</option>
+                  <option value="custom">Personalizado (elegir quiénes)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Checkboxes para reparto personalizado -->
+            <div id="customSplitBox" class="hidden bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
+              <p class="text-[11px] font-bold text-stone-600 uppercase">¿Quiénes comparten este gasto?</p>
+              <div id="customSplitCheckboxes" class="grid grid-cols-2 gap-2 text-xs"></div>
+            </div>
+
+            <button type="submit" id="btnSubmitExpense" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-sm font-bold py-2.5 px-4 rounded-xl shadow-sm transition">
+              Guardar gasto
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-stone-500 px-1">Lista de gastos registrados</h3>
+          <div id="expensesList" class="space-y-2.5">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SUB-VISTA: PARTICIPANTES / GRUPO ===== -->
+      <div id="subViewPeople" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-200/70 rounded-2xl p-3.5 text-xs text-amber-900">
+          <p class="font-bold mb-1">ℹ️ Cómo funcionan los pesos</p>
+          <p>Adultos tienen peso <strong>1</strong>. Los niños tienen peso <strong>0.5</strong> (medio ticket) por defecto, o podés cambiarlo a <strong>1</strong>. Los niños nunca pagan gastos de <em>Solo quienes toman alcohol</em>.</p>
+        </div>
+
+        <div id="participantsList" class="space-y-2.5">
+          <!-- Renderizado dinámico -->
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4">
+          <h3 class="text-sm font-extrabold text-stone-800 mb-2.5">➕ Agregar participante</h3>
+          <form id="addPersonForm" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="newPersonName" type="text" required placeholder="Nombre" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="newPersonFamily" type="text" placeholder="Ej: Familia 1" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="newPersonType" class="px-2 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="adult">Adulto</option>
+                <option value="child">Niño</option>
+              </select>
+              <select id="newPersonWeight" class="px-2 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="1">Peso: 1 (Ticket completo)</option>
+                <option value="0.5">Peso: 0.5 (Medio ticket)</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+              <input id="newPersonAlcohol" type="checkbox" class="rounded border-stone-300 text-emerald-700 focus:ring-emerald-600" />
+              Toma alcohol
+            </label>
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold py-2 rounded-xl transition">Agregar al grupo</button>
+          </form>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Modal para Editar Ítem de la Lista -->
+  <div id="editItemModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <form id="editItemForm" class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="text-base font-extrabold text-stone-800">✏️ Editar ítem</h3>
+      <input type="hidden" id="editItemId" />
+      <div>
+        <label class="block text-[11px] font-bold text-stone-600 mb-1">Nombre</label>
+        <input id="editItemName" type="text" required class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-stone-600 mb-1">Cantidad / nota</label>
+        <input id="editItemQty" type="text" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-stone-600 mb-1">Categoría</label>
+        <select id="editItemCategory" class="w-full px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button id="btnCancelEditItem" type="button" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Cancelar</button>
+        <button type="submit" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal de Confirmación para Reiniciar (sin usar confirm()) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 text-center space-y-4">
+      <div class="text-3xl">🔄</div>
+      <div>
+        <h3 class="text-lg font-extrabold text-stone-800">¿Desmarcar todos los ítems?</h3>
+        <p class="text-sm text-stone-600 mt-1">Se van a desmarcar todos los checkboxes de la lista. Los ítems personalizados se mantienen.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnCancelReset" type="button" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Cancelar</button>
+        <button id="btnConfirmReset" type="button" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+    Listo
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fin_anio_campo_uy_v1';
+    const STORAGE_ACCOUNTS_KEY = 'fin_anio_campo_cuentas_v1';
+    const CATEGORIES = [
+      { id: 'agua-bebidas', name: 'Agua y Bebidas', icon: '💧' },
+      { id: 'carniceria', name: 'Carnicería y Embutidos', icon: '🥩' },
+      { id: 'verduleria', name: 'Verdulería y Frutería', icon: '🥗' },
+      { id: 'lacteos', name: 'Lácteos y Congelados', icon: '🧀' },
+      { id: 'almacen', name: 'Almacén, Picada y Desayuno', icon: '🛒' },
+      { id: 'higiene', name: 'Higiene, Limpieza y Campo', icon: '🧻' }
+    ];
+
+    const DEFAULT_ITEMS = [
+      // 1. Agua y Bebidas
+      { id: 'ab-1', category: 'agua-bebidas', name: 'Bidones de agua potable de 6 L', qty: '10 bidones — para tomar, cocinar, mate y café', checked: false },
+      { id: 'ab-2', category: 'agua-bebidas', name: 'Coca-Cola 2.25 L', qty: '4 botellas', checked: false },
+      { id: 'ab-3', category: 'agua-bebidas', name: 'Salus Naranja 2.25 L (niños)', qty: '3 botellas', checked: false },
+      { id: 'ab-4', category: 'agua-bebidas', name: 'Cerveza con alcohol', qty: '18 a 24 latas / 2 packs', checked: false },
+      { id: 'ab-5', category: 'agua-bebidas', name: 'Cerveza sin alcohol', qty: '6 latas — solo para 1 persona', checked: false },
+      { id: 'ab-6', category: 'agua-bebidas', name: 'Hielo en bolsas', qty: '2–3 bolsas (si hay freezer/heladera)', checked: false },
+      { id: 'ab-7', category: 'agua-bebidas', name: 'Bebida para brindar el 31', qty: 'Sidra / espumante, 2 botellas (opcional)', checked: false },
+
+      // 2. Carnicería y Embutidos
+      { id: 'ca-1', category: 'carniceria', name: 'Asado de tira', qty: '2.5 kg', checked: false },
+      { id: 'ca-2', category: 'carniceria', name: 'Vacío', qty: '2 kg', checked: false },
+      { id: 'ca-3', category: 'carniceria', name: 'Colita de cuadril o bife de vacío', qty: '1.5 kg', checked: false },
+      { id: 'ca-4', category: 'carniceria', name: 'Costillar de cordero', qty: '1.5 a 2 kg', checked: false },
+      { id: 'ca-5', category: 'carniceria', name: 'Chorizos', qty: '10–12 unidades (~1.5 kg)', checked: false },
+      { id: 'ca-6', category: 'carniceria', name: 'Salchicha parrillera', qty: '1 kg', checked: false },
+      { id: 'ca-7', category: 'carniceria', name: 'Molleja', qty: '600 g – 1 kg', checked: false },
+      { id: 'ca-8', category: 'carniceria', name: 'Chinchulín', qty: '600 g – 1 kg', checked: false },
+      { id: 'ca-9', category: 'carniceria', name: 'Carne picada', qty: '1 kg — para el tuco de las moñitas', checked: false },
+      { id: 'ca-10', category: 'carniceria', name: 'Hamburguesas', qty: '10 unidades', checked: false },
+      { id: 'ca-11', category: 'carniceria', name: 'Jamón cocido', qty: '300 g — para pizzas y tarta', checked: false },
+
+      // 3. Verdulería y Frutería
+      { id: 've-1', category: 'verduleria', name: 'Limones', qty: '1.5 kg — asado, achuras y bebidas', checked: false },
+      { id: 've-2', category: 'verduleria', name: 'Tomates', qty: '2 kg', checked: false },
+      { id: 've-3', category: 'verduleria', name: 'Lechuga', qty: '2 plantas', checked: false },
+      { id: 've-4', category: 'verduleria', name: 'Bananas', qty: '1.5 kg', checked: false },
+      { id: 've-5', category: 'verduleria', name: 'Manzanas', qty: '1.5 kg', checked: false },
+      { id: 've-6', category: 'verduleria', name: 'Peras', qty: '1 kg', checked: false },
+      { id: 've-7', category: 'verduleria', name: 'Duraznos', qty: '1 kg', checked: false },
+      { id: 've-8', category: 'verduleria', name: 'Cebolla y ajo', qty: '1/2 kg cebolla, 1 cabeza de ajo', checked: false },
+      { id: 've-9', category: 'verduleria', name: 'Morrón', qty: '1 unidad — para pizzas / tuco', checked: false },
+
+      // 4. Lácteos y Congelados
+      { id: 'la-1', category: 'lacteos', name: 'Queso provolone', qty: '2 hormas/rodajas para la parrilla', checked: false },
+      { id: 'la-2', category: 'lacteos', name: 'Muzzarella', qty: '1 kg — para pizzas', checked: false },
+      { id: 'la-3', category: 'lacteos', name: 'Queso rallado', qty: '2 paquetes', checked: false },
+      { id: 'la-4', category: 'lacteos', name: 'Leche larga vida / de caja', qty: '6 cajas de 1 L', checked: false },
+      { id: 'la-5', category: 'lacteos', name: 'Yogur', qty: '8–10 vasitos o 2 sachets/botellas', checked: false },
+      { id: 'la-6', category: 'lacteos', name: 'Dulce de leche chico', qty: '1 pote', checked: false },
+      { id: 'la-7', category: 'lacteos', name: 'Manteca', qty: '1 paquete de 200 g', checked: false },
+      { id: 'la-8', category: 'lacteos', name: 'Ensalada rusa congelada', qty: '2 bolsas grandes', checked: false },
+      { id: 'la-9', category: 'lacteos', name: 'Helado', qty: '2 potes de 1 L o 1 balde grande (para el 31)', checked: false },
+      { id: 'la-10', category: 'lacteos', name: 'Tapas de tarta', qty: '2 paquetes — jamón y queso / pascualina o puerro', checked: false },
+
+      // 5. Almacén, Picada y Desayuno
+      { id: 'al-1', category: 'almacen', name: 'Papas chips', qty: '2 bolsas grandes', checked: false },
+      { id: 'al-2', category: 'almacen', name: 'Maní', qty: '2 paquetes', checked: false },
+      { id: 'al-3', category: 'almacen', name: 'Aceitunas', qty: '2 frascos/paquetes — picada y pizzas', checked: false },
+      { id: 'al-4', category: 'almacen', name: 'Prepizzas', qty: '4–5 unidades', checked: false },
+      { id: 'al-5', category: 'almacen', name: 'Salsa de tomate para pizza', qty: '2 cajas/latas', checked: false },
+      { id: 'al-6', category: 'almacen', name: 'Fideos moñitas', qty: '2 paquetes de 500 g', checked: false },
+      { id: 'al-7', category: 'almacen', name: 'Pulpa de tomate / puré', qty: '2 cajas — para el tuco', checked: false },
+      { id: 'al-8', category: 'almacen', name: 'Mayonesa', qty: '1 frasco grande o sachet', checked: false },
+      { id: 'al-9', category: 'almacen', name: 'Aceite', qty: '1 botella de 900 ml', checked: false },
+      { id: 'al-10', category: 'almacen', name: 'Sal fina y sal parrillera / gruesa', qty: '1 paquete de cada una', checked: false },
+      { id: 'al-11', category: 'almacen', name: 'Condimentos', qty: 'Pimienta, orégano, chimichurri, pimentón', checked: false },
+      { id: 'al-12', category: 'almacen', name: 'Café instantáneo o Lactolate', qty: '1 frasco/lata', checked: false },
+      { id: 'al-13', category: 'almacen', name: 'Cocoa', qty: '1 paquete', checked: false },
+      { id: 'al-14', category: 'almacen', name: 'Azúcar', qty: '1 kg', checked: false },
+      { id: 'al-15', category: 'almacen', name: 'Pan para hamburguesas', qty: '10 panes / 2 paquetes', checked: false },
+      { id: 'al-16', category: 'almacen', name: 'Pan de campo / galletitas / bizcochos', qty: 'Para desayunos y meriendas', checked: false },
+      { id: 'al-17', category: 'almacen', name: 'Yerba mate', qty: 'Si toman', checked: false },
+
+      // 6. Higiene, Limpieza y Campo
+      { id: 'hi-1', category: 'higiene', name: 'Papel higiénico', qty: '1 pack de 8–12 rollos', checked: false },
+      { id: 'hi-2', category: 'higiene', name: 'Servilletas de papel', qty: '3 paquetes', checked: false },
+      { id: 'hi-3', category: 'higiene', name: 'Rollos de cocina', qty: '2 rollos', checked: false },
+      { id: 'hi-4', category: 'higiene', name: 'Bolsas de residuos grandes', qty: '1 rollo', checked: false },
+      { id: 'hi-5', category: 'higiene', name: 'Detergente y esponja', qty: '1 de cada uno', checked: false },
+      { id: 'hi-6', category: 'higiene', name: 'Repelente de insectos', qty: '1–2', checked: false },
+      { id: 'hi-7', category: 'higiene', name: 'Protector solar', qty: '1', checked: false },
+      { id: 'hi-8', category: 'higiene', name: 'Leña y/o carbón + iniciador/fósforos', qty: 'Para los dos asados', checked: false },
+      { id: 'hi-9', category: 'higiene', name: 'Papel aluminio', qty: '1 rollo — para sobras o provolone', checked: false },
+      { id: 'hi-10', category: 'higiene', name: 'Pañales y toallitas húmedas', qty: 'Recordatorio para el niño de 1 año', checked: false },
+      { id: 'hi-11', category: 'higiene', name: 'Botiquín básico', qty: 'Ibuprofeno/paracetamol adultos y pediátrico, curitas, alcohol', checked: false }
+    ];
+
+    // Estado de la aplicación
+    let items = [];
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let hideChecked = false;
+
+    // Elementos del DOM
+    const tabShopping = document.getElementById('tabShopping');
+    const tabMenu = document.getElementById('tabMenu');
+    const tabAccounts = document.getElementById('tabAccounts');
+    const viewShopping = document.getElementById('viewShopping');
+    const viewMenu = document.getElementById('viewMenu');
+    const viewAccounts = document.getElementById('viewAccounts');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
+    const searchInput = document.getElementById('searchInput');
+    const hideCheckedToggle = document.getElementById('hideCheckedToggle');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const shoppingListContainer = document.getElementById('shoppingListContainer');
+    const filteredCount = document.getElementById('filteredCount');
+    const emptyState = document.getElementById('emptyState');
+    const btnClearFilters = document.getElementById('btnClearFilters');
+    const btnToggleAdd = document.getElementById('btnToggleAdd');
+    const addItemForm = document.getElementById('addItemForm');
+    const newItemName = document.getElementById('newItemName');
+    const newItemQty = document.getElementById('newItemQty');
+    const newItemCategory = document.getElementById('newItemCategory');
+    const btnResetTop = document.getElementById('btnResetTop');
+    const resetModal = document.getElementById('resetModal');
+    const btnCancelReset = document.getElementById('btnCancelReset');
+    const btnConfirmReset = document.getElementById('btnConfirmReset');
+    const toast = document.getElementById('toast');
+    const editItemModal = document.getElementById('editItemModal');
+    const editItemForm = document.getElementById('editItemForm');
+    const editItemId = document.getElementById('editItemId');
+    const editItemName = document.getElementById('editItemName');
+    const editItemQty = document.getElementById('editItemQty');
+    const editItemCategory = document.getElementById('editItemCategory');
+    const btnCancelEditItem = document.getElementById('btnCancelEditItem');
+
+    function loadItems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            items = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error al cargar localStorage:', e);
+      }
+      items = DEFAULT_ITEMS.map(item => ({ ...item }));
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        console.error('Error al guardar localStorage:', e);
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function updateProgress() {
+      const total = items.length;
+      const done = items.filter(i => i.checked).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      progressLabel.textContent = `${done} / ${total} comprados`;
+      progressPercent.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderCategoryFilters() {
+      const allBtn = `
+        <button type="button" data-cat="all" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+          activeCategory === 'all'
+            ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm'
+            : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+        }">
+          Todas
+        </button>`;
+
+      const catBtns = CATEGORIES.map(cat => {
+        const catItems = items.filter(i => i.category === cat.id);
+        const catDone = catItems.filter(i => i.checked).length;
+        const isActive = activeCategory === cat.id;
+        return `
+          <button type="button" data-cat="${cat.id}" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+            isActive
+              ? 'bg-emerald-800 text-white border-emerald-800 shadow-sm'
+              : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+          }">
+            ${cat.icon} ${cat.name.split(' ')[0]} <span class="opacity-75 font-medium ml-0.5">${catDone}/${catItems.length}</span>
+          </button>`;
+      }).join('');
+
+      categoryFilters.innerHTML = allBtn + catBtns;
+
+      categoryFilters.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-cat');
+          renderCategoryFilters();
+          renderList();
+        });
+      });
+    }
+
+    function populateCategorySelect() {
+      const optionsHtml = CATEGORIES.map(cat =>
+        `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`
+      ).join('');
+      newItemCategory.innerHTML = optionsHtml;
+      editItemCategory.innerHTML = optionsHtml;
+    }
+
+    function renderList() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+        if (hideChecked && item.checked) return false;
+        if (q) {
+          const hay = `${item.name} ${item.qty || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filteredCount.textContent = `Mostrando ${filtered.length} de ${items.length} ítems`;
+
+      if (filtered.length === 0) {
+        shoppingListContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const htmlParts = [];
+      CATEGORIES.forEach(cat => {
+        const catItems = filtered.filter(i => i.category === cat.id);
+        if (catItems.length === 0) return;
+
+        const allCatItems = items.filter(i => i.category === cat.id);
+        const catDone = allCatItems.filter(i => i.checked).length;
+
+        const rows = catItems.map(item => `
+          <label class="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-stone-50/80 active:bg-stone-100/80 transition select-none ${item.checked ? 'item-checked bg-stone-50/40' : ''}">
+            <input type="checkbox" data-id="${item.id}" class="custom-checkbox mt-0.5" ${item.checked ? 'checked' : ''} />
+            <div class="flex-1 min-w-0">
+              <p class="item-text text-sm font-semibold text-stone-800 leading-snug">${escapeHtml(item.name)}</p>
+              ${item.qty ? `<p class="item-qty text-xs text-stone-500 mt-0.5 leading-snug">${escapeHtml(item.qty)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-id="${item.id}" title="Editar ítem" class="text-stone-400 hover:text-emerald-700 p-1.5 rounded-lg hover:bg-emerald-50 text-xs transition">✏️</button>
+              <button type="button" data-delete-id="${item.id}" title="Eliminar ítem" class="text-stone-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 text-xs transition">✕</button>
+            </div>
+          </label>
+        `).join('');
+
+        htmlParts.push(`
+          <section class="bg-white rounded-2xl shadow-sm border border-stone-200/80 overflow-hidden">
+            <div class="bg-stone-50 px-4 py-2.5 border-b border-stone-200/80 flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-stone-800 flex items-center gap-2">
+                <span>${cat.icon}</span>
+                <span>${cat.name}</span>
+              </h2>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${catDone === allCatItems.length && allCatItems.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200/70 text-stone-600'}">
+                ${catDone}/${allCatItems.length}
+              </span>
+            </div>
+            <div class="divide-y divide-stone-100">
+              ${rows}
+            </div>
+          </section>
+        `);
+      });
+
+      shoppingListContainer.innerHTML = htmlParts.join('');
+
+      // Eventos checkbox
+      shoppingListContainer.querySelectorAll('.custom-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-id');
+          const item = items.find(i => i.id === id);
+          if (!item) return;
+          item.checked = e.target.checked;
+          saveItems();
+          updateProgress();
+          renderCategoryFilters();
+          renderList();
+        });
+      });
+
+      // Eventos editar ítems
+      shoppingListContainer.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = btn.getAttribute('data-edit-id');
+          const item = items.find(i => i.id === id);
+          if (!item) return;
+          editItemId.value = item.id;
+          editItemName.value = item.name;
+          editItemQty.value = item.qty || '';
+          editItemCategory.value = item.category;
+          editItemModal.classList.remove('hidden');
+          editItemName.focus();
+        });
+      });
+
+      // Eventos eliminar cualquier ítem
+      shoppingListContainer.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = btn.getAttribute('data-delete-id');
+          items = items.filter(i => i.id !== id);
+          saveItems();
+          updateProgress();
+          renderCategoryFilters();
+          renderList();
+          showToast('Ítem eliminado');
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Cambio de pestañas
+    function switchTab(tab) {
+      const tabs = [
+        { key: 'shopping', btn: tabShopping, view: viewShopping },
+        { key: 'menu', btn: tabMenu, view: viewMenu },
+        { key: 'accounts', btn: tabAccounts, view: viewAccounts }
+      ];
+      tabs.forEach(t => {
+        if (t.key === tab) {
+          t.view.classList.remove('hidden');
+          t.btn.classList.add('bg-white', 'text-emerald-900', 'shadow-sm');
+          t.btn.classList.remove('text-white/90');
+        } else {
+          t.view.classList.add('hidden');
+          t.btn.classList.remove('bg-white', 'text-emerald-900', 'shadow-sm');
+          t.btn.classList.add('text-white/90');
+        }
+      });
+      if (tab === 'shopping') {
+        progressContainer.classList.remove('hidden');
+      } else {
+        progressContainer.classList.add('hidden');
+      }
+      if (tab === 'accounts') {
+        renderAccountsAll();
+      }
+    }
+
+    // Listeners
+    tabShopping.addEventListener('click', () => switchTab('shopping'));
+    tabMenu.addEventListener('click', () => switchTab('menu'));
+    tabAccounts.addEventListener('click', () => switchTab('accounts'));
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderList();
+    });
+
+    hideCheckedToggle.addEventListener('change', (e) => {
+      hideChecked = e.target.checked;
+      renderList();
+    });
+
+    btnClearFilters.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      activeCategory = 'all';
+      hideChecked = false;
+      hideCheckedToggle.checked = false;
+      renderCategoryFilters();
+      renderList();
+    });
+
+    btnToggleAdd.addEventListener('click', () => {
+      addItemForm.classList.toggle('hidden');
+      if (!addItemForm.classList.contains('hidden')) {
+        newItemName.focus();
+      }
+    });
+
+    addItemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = newItemName.value.trim();
+      const qty = newItemQty.value.trim();
+      const category = newItemCategory.value;
+      if (!name) return;
+
+      items.unshift({
+        id: 'custom-' + Date.now(),
+        category,
+        name,
+        qty,
+        checked: false,
+        custom: true
+      });
+      saveItems();
+      newItemName.value = '';
+      newItemQty.value = '';
+      addItemForm.classList.add('hidden');
+      activeCategory = 'all';
+      updateProgress();
+      renderCategoryFilters();
+      renderList();
+      showToast('Ítem agregado a la lista');
+    });
+
+    btnResetTop.addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+    });
+    btnCancelEditItem.addEventListener('click', () => {
+      editItemModal.classList.add('hidden');
+    });
+    editItemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = editItemId.value;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      item.name = editItemName.value.trim();
+      item.qty = editItemQty.value.trim();
+      item.category = editItemCategory.value;
+      saveItems();
+      editItemModal.classList.add('hidden');
+      renderCategoryFilters();
+      renderList();
+      showToast('Ítem actualizado');
+    });
+    btnCancelReset.addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+    });
+    btnConfirmReset.addEventListener('click', () => {
+      items.forEach(i => { i.checked = false; });
+      saveItems();
+      updateProgress();
+      renderCategoryFilters();
+      renderList();
+      resetModal.classList.add('hidden');
+      showToast('Lista reiniciada');
+    });
+
+    // Inicialización
+    loadItems();
+    populateCategorySelect();
+    updateProgress();
+    renderCategoryFilters();
+    renderList();
+
+    // ==================== LÓGICA DE CUENTAS / TICKETS ====================
+    const DEFAULT_PARTICIPANTS = [
+      { id: 'p1', name: 'Adulto 1', family: 'Familia 1', type: 'adult', alcohol: true, weight: 1 },
+      { id: 'p2', name: 'Adulto 2', family: 'Familia 1', type: 'adult', alcohol: true, weight: 1 },
+      { id: 'p3', name: 'Niño (4 años)', family: 'Familia 1', type: 'child', alcohol: false, weight: 0.5 },
+      { id: 'p4', name: 'Bebé (1 año)', family: 'Familia 1', type: 'child', alcohol: false, weight: 0.5 },
+      { id: 'p5', name: 'Adulto 3', family: 'Familia 2', type: 'adult', alcohol: true, weight: 1 },
+      { id: 'p6', name: 'Adulto 4', family: 'Familia 2', type: 'adult', alcohol: false, weight: 1 },
+      { id: 'p7', name: 'Niño (8 años)', family: 'Familia 2', type: 'child', alcohol: false, weight: 0.5 },
+      { id: 'p8', name: 'Adulto 5', family: 'Familia 3', type: 'adult', alcohol: true, weight: 1 },
+      { id: 'p9', name: 'Adulto 6', family: 'Familia 3', type: 'adult', alcohol: true, weight: 1 }
+    ];
+
+    const DEFAULT_EXPENSES = [
+      { id: 'e1', desc: 'Asado, achuras y embutidos', amount: 8500, paidBy: 'p5', rule: 'all', customIds: [] },
+      { id: 'e2', desc: 'Cervezas con alcohol (2 packs)', amount: 2400, paidBy: 'p8', rule: 'alcohol', customIds: [] },
+      { id: 'e3', desc: 'Cerveza sin alcohol (6 latas)', amount: 650, paidBy: 'p6', rule: 'custom', customIds: ['p6'] },
+      { id: 'e4', desc: 'Bidones de agua 6L y refrescos', amount: 1850, paidBy: 'p1', rule: 'no_alcohol', customIds: [] },
+      { id: 'e5', desc: 'Carbón, leña y limpieza', amount: 1400, paidBy: 'p2', rule: 'all', customIds: [] }
+    ];
+
+    const SPLIT_RULE_LABELS = {
+      all: 'Todos por igual',
+      adults: 'Solo adultos',
+      alcohol: 'Solo alcohol',
+      no_alcohol: 'Sin alcohol / Bebidas',
+      custom: 'Personalizado'
+    };
+
+    let participants = [];
+    let expenses = [];
+    let ticketMode = 'person';
+
+    // DOM Cuentas
+    const subTabTickets = document.getElementById('subTabTickets');
+    const subTabExpenses = document.getElementById('subTabExpenses');
+    const subTabPeople = document.getElementById('subTabPeople');
+    const subViewTickets = document.getElementById('subViewTickets');
+    const subViewExpenses = document.getElementById('subViewExpenses');
+    const subViewPeople = document.getElementById('subViewPeople');
+    const accTotalSpent = document.getElementById('accTotalSpent');
+    const accExpensesCount = document.getElementById('accExpensesCount');
+    const settlementsList = document.getElementById('settlementsList');
+    const ticketModePerson = document.getElementById('ticketModePerson');
+    const ticketModeFamily = document.getElementById('ticketModeFamily');
+    const ticketsContainer = document.getElementById('ticketsContainer');
+    const expenseForm = document.getElementById('expenseForm');
+    const expenseFormTitle = document.getElementById('expenseFormTitle');
+    const btnCancelEditExpense = document.getElementById('btnCancelEditExpense');
+    const editExpenseId = document.getElementById('editExpenseId');
+    const expDesc = document.getElementById('expDesc');
+    const expAmount = document.getElementById('expAmount');
+    const expPaidBy = document.getElementById('expPaidBy');
+    const expSplitRule = document.getElementById('expSplitRule');
+    const customSplitBox = document.getElementById('customSplitBox');
+    const customSplitCheckboxes = document.getElementById('customSplitCheckboxes');
+    const btnSubmitExpense = document.getElementById('btnSubmitExpense');
+    const expensesList = document.getElementById('expensesList');
+    const participantsList = document.getElementById('participantsList');
+    const addPersonForm = document.getElementById('addPersonForm');
+
+    function formatUYU(num) {
+      return '$ ' + Math.round(num).toLocaleString('es-UY');
+    }
+
+    function loadAccounts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_ACCOUNTS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.participants) && parsed.participants.length > 0) {
+            participants = parsed.participants.map(p => ({
+              ...p,
+              weight: Number(p.weight) === 0 ? 0.5 : (Number(p.weight) || (p.type === 'child' ? 0.5 : 1))
+            }));
+            expenses = Array.isArray(parsed.expenses)
+              ? parsed.expenses.map(e => ({ ...e, rule: e.rule === 'days' ? 'all' : e.rule }))
+              : [];
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error al cargar cuentas:', e);
+      }
+      participants = DEFAULT_PARTICIPANTS.map(p => ({ ...p }));
+      expenses = DEFAULT_EXPENSES.map(e => ({ ...e, customIds: [...(e.customIds || [])] }));
+    }
+
+    function saveAccounts() {
+      try {
+        localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify({ participants, expenses }));
+      } catch (e) {
+        console.error('Error al guardar cuentas:', e);
+      }
+    }
+
+    function getExpenseShares(exp) {
+      const shares = {};
+      const weights = {};
+      participants.forEach(p => {
+        let w = 0;
+        if (exp.rule === 'all') {
+          w = Number(p.weight) || (p.type === 'child' ? 0.5 : 1);
+        } else if (exp.rule === 'adults') {
+          w = p.type === 'adult' ? (Number(p.weight) || 1) : 0;
+        } else if (exp.rule === 'alcohol') {
+          w = (p.type === 'adult' && p.alcohol) ? 1 : 0;
+        } else if (exp.rule === 'no_alcohol') {
+          w = Number(p.weight) || (p.type === 'child' ? 0.5 : 1);
+        } else if (exp.rule === 'custom') {
+          w = (exp.customIds || []).includes(p.id) ? 1 : 0;
+        }
+        weights[p.id] = w;
+      });
+      const totalWeight = Object.values(weights).reduce((a, b) => a + b, 0);
+      if (totalWeight > 0) {
+        participants.forEach(p => {
+          if (weights[p.id] > 0) {
+            shares[p.id] = (exp.amount * weights[p.id]) / totalWeight;
+          }
+        });
+      }
+      return shares;
+    }
+
+    function computeBalances() {
+      const paid = {};
+      const owed = {};
+      const details = {};
+      participants.forEach(p => {
+        paid[p.id] = 0;
+        owed[p.id] = 0;
+        details[p.id] = [];
+      });
+
+      expenses.forEach(exp => {
+        if (paid[exp.paidBy] !== undefined) {
+          paid[exp.paidBy] += Number(exp.amount) || 0;
+        }
+        const shares = getExpenseShares(exp);
+        Object.keys(shares).forEach(pid => {
+          owed[pid] += shares[pid];
+          details[pid].push({ desc: exp.desc, rule: exp.rule, share: shares[pid] });
+        });
+      });
+
+      const balances = {};
+      participants.forEach(p => {
+        balances[p.id] = paid[p.id] - owed[p.id];
+      });
+      return { paid, owed, balances, details };
+    }
+
+    function computeSettlements(entityBalances) {
+      const debtors = [];
+      const creditors = [];
+      entityBalances.forEach(item => {
+        if (item.balance < -1) debtors.push({ name: item.name, amount: -item.balance });
+        else if (item.balance > 1) creditors.push({ name: item.name, amount: item.balance });
+      });
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 1) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: pay });
+        }
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount <= 1) i++;
+        if (creditors[j].amount <= 1) j++;
+      }
+      return transfers;
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ticket copiado para WhatsApp');
+      } catch (e) {
+        showToast('No se pudo copiar');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderAccountsSummary() {
+      const total = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      accTotalSpent.textContent = formatUYU(total);
+      accExpensesCount.textContent = expenses.length;
+    }
+
+    function renderTickets() {
+      const { paid, owed, balances, details } = computeBalances();
+
+      // Transferencias mínimas según modo
+      let entityBalances = [];
+      if (ticketMode === 'person') {
+        entityBalances = participants.map(p => ({ name: p.name, balance: balances[p.id] }));
+      } else {
+        const famMap = {};
+        participants.forEach(p => {
+          const fam = (p.family || 'Sin familia').trim();
+          if (!famMap[fam]) famMap[fam] = 0;
+          famMap[fam] += balances[p.id];
+        });
+        entityBalances = Object.keys(famMap).map(name => ({ name, balance: famMap[name] }));
+      }
+
+      const transfers = computeSettlements(entityBalances);
+      if (transfers.length === 0) {
+        settlementsList.innerHTML = `<p class="text-xs text-stone-500">🎉 ¡Todas las cuentas están saldadas!</p>`;
+      } else {
+        settlementsList.innerHTML = transfers.map(t => `
+          <div class="flex items-center justify-between bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2">
+            <span class="text-xs sm:text-sm font-semibold text-stone-800">${escapeHtml(t.from)} <span class="text-stone-400">→</span> ${escapeHtml(t.to)}</span>
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-800">${formatUYU(t.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      // Tickets
+      if (ticketMode === 'person') {
+        ticketsContainer.innerHTML = participants.map(p => {
+          const pPaid = paid[p.id] || 0;
+          const pOwed = owed[p.id] || 0;
+          const pBal = balances[p.id] || 0;
+          const pDetails = details[p.id] || [];
+          const balClass = pBal >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200';
+          const balLabel = pBal >= 0 ? `A favor ${formatUYU(pBal)}` : `Debe ${formatUYU(-pBal)}`;
+          const waLines = [
+            `🧾 *Ticket — ${p.name}* (${p.family || 'Grupo'})`,
+            ...pDetails.map(d => `• ${d.desc}: ${formatUYU(d.share)}`),
+            `--------------------`,
+            `Total a pagar: ${formatUYU(pOwed)}`,
+            `Pagó: ${formatUYU(pPaid)}`,
+            `*Balance: ${balLabel}*`
+          ].join('\n');
+
+          return `
+            <article class="bg-white rounded-2xl shadow-sm border border-dashed border-stone-300 overflow-hidden">
+              <div class="px-4 py-3 bg-stone-50 border-b border-dashed border-stone-200 flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-sm text-stone-900">${escapeHtml(p.name)}</h3>
+                  <p class="text-[11px] text-stone-500">${escapeHtml(p.family || 'Grupo')} · ${p.type === 'adult' ? 'Adulto' : 'Niño'} · ${p.alcohol ? '🍷 Alcohol' : 'Sin alcohol'} · Peso ${p.weight}</p>
+                </div>
+                <span class="shrink-0 text-[11px] font-extrabold px-2 py-1 rounded-lg border ${balClass}">${balLabel}</span>
+              </div>
+              <div class="p-4 space-y-2 text-xs">
+                ${pDetails.length === 0
+                  ? `<p class="text-stone-400 italic">Sin gastos asignados.</p>`
+                  : pDetails.map(d => `
+                      <div class="flex justify-between gap-2">
+                        <span class="text-stone-700 truncate">${escapeHtml(d.desc)}</span>
+                        <span class="font-semibold text-stone-900 shrink-0">${formatUYU(d.share)}</span>
+                      </div>
+                    `).join('')
+                }
+                <div class="pt-2 mt-2 border-t border-stone-200 flex justify-between font-bold text-stone-800">
+                  <span>Total que le toca</span>
+                  <span>${formatUYU(pOwed)}</span>
+                </div>
+                <div class="flex justify-between text-stone-500">
+                  <span>Ya pagó</span>
+                  <span>${formatUYU(pPaid)}</span>
+                </div>
+                <button type="button" data-copy-ticket="${escapeHtml(waLines)}" class="mt-2 w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition">
+                  📋 Copiar ticket para WhatsApp
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        const famGroups = {};
+        participants.forEach(p => {
+          const fam = (p.family || 'Sin familia').trim();
+          if (!famGroups[fam]) famGroups[fam] = [];
+          famGroups[fam].push(p);
+        });
+
+        ticketsContainer.innerHTML = Object.keys(famGroups).map(fam => {
+          const members = famGroups[fam];
+          const fPaid = members.reduce((s, p) => s + (paid[p.id] || 0), 0);
+          const fOwed = members.reduce((s, p) => s + (owed[p.id] || 0), 0);
+          const fBal = fPaid - fOwed;
+          const balClass = fBal >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200';
+          const balLabel = fBal >= 0 ? `A favor ${formatUYU(fBal)}` : `Debe ${formatUYU(-fBal)}`;
+          const waLines = [
+            `🧾 *Ticket Familiar — ${fam}*`,
+            ...members.map(m => `• ${m.name}: ${formatUYU(owed[m.id] || 0)}`),
+            `--------------------`,
+            `Total familia: ${formatUYU(fOwed)}`,
+            `Pagaron: ${formatUYU(fPaid)}`,
+            `*Balance: ${balLabel}*`
+          ].join('\n');
+
+          return `
+            <article class="bg-white rounded-2xl shadow-sm border border-dashed border-stone-300 overflow-hidden">
+              <div class="px-4 py-3 bg-stone-50 border-b border-dashed border-stone-200 flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-sm text-stone-900">${escapeHtml(fam)}</h3>
+                  <p class="text-[11px] text-stone-500">${members.length} integrantes: ${members.map(m => escapeHtml(m.name)).join(', ')}</p>
+                </div>
+                <span class="shrink-0 text-[11px] font-extrabold px-2 py-1 rounded-lg border ${balClass}">${balLabel}</span>
+              </div>
+              <div class="p-4 space-y-2 text-xs">
+                ${members.map(m => `
+                  <div class="flex justify-between gap-2">
+                    <span class="text-stone-700">${escapeHtml(m.name)}</span>
+                    <span class="font-semibold text-stone-900">${formatUYU(owed[m.id] || 0)}</span>
+                  </div>
+                `).join('')}
+                <div class="pt-2 mt-2 border-t border-stone-200 flex justify-between font-bold text-stone-800">
+                  <span>Total familia</span>
+                  <span>${formatUYU(fOwed)}</span>
+                </div>
+                <div class="flex justify-between text-stone-500">
+                  <span>Ya pagaron</span>
+                  <span>${formatUYU(fPaid)}</span>
+                </div>
+                <button type="button" data-copy-ticket="${escapeHtml(waLines)}" class="mt-2 w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition">
+                  📋 Copiar ticket familiar
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      ticketsContainer.querySelectorAll('[data-copy-ticket]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyTextToClipboard(btn.getAttribute('data-copy-ticket'));
+        });
+      });
+    }
+
+    function renderExpenseFormOptions() {
+      const adults = participants.filter(p => p.type === 'adult');
+      const payerPool = adults.length > 0 ? adults : participants;
+      expPaidBy.innerHTML = payerPool.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+
+      customSplitCheckboxes.innerHTML = participants.map(p => `
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" value="${p.id}" class="custom-split-cb rounded border-stone-300 text-emerald-700 focus:ring-emerald-600" />
+          <span class="truncate text-stone-700">${escapeHtml(p.name)}</span>
+        </label>
+      `).join('');
+    }
+
+    function renderExpensesList() {
+      if (expenses.length === 0) {
+        expensesList.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200/80 p-6 text-center text-xs text-stone-500">No hay gastos cargados todavía.</div>`;
+        return;
+      }
+      expensesList.innerHTML = expenses.map(exp => {
+        const payer = participants.find(p => p.id === exp.paidBy);
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-stone-800 truncate">${escapeHtml(exp.desc)}</p>
+              <p class="text-[11px] text-stone-500 mt-0.5">Pagó: <strong>${payer ? escapeHtml(payer.name) : '?'}</strong> · ${SPLIT_RULE_LABELS[exp.rule] || exp.rule}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold text-emerald-800">${formatUYU(exp.amount)}</span>
+              <button type="button" data-edit-exp="${exp.id}" title="Editar" class="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs">✏️</button>
+              <button type="button" data-del-exp="${exp.id}" title="Eliminar" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      expensesList.querySelectorAll('[data-edit-exp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const exp = expenses.find(e => e.id === btn.getAttribute('data-edit-exp'));
+          if (!exp) return;
+          editExpenseId.value = exp.id;
+          expDesc.value = exp.desc;
+          expAmount.value = exp.amount;
+          expPaidBy.value = exp.paidBy;
+          expSplitRule.value = exp.rule;
+          customSplitBox.classList.toggle('hidden', exp.rule !== 'custom');
+          customSplitCheckboxes.querySelectorAll('.custom-split-cb').forEach(cb => {
+            cb.checked = (exp.customIds || []).includes(cb.value);
+          });
+          expenseFormTitle.textContent = '✏️ Editar gasto';
+          btnSubmitExpense.textContent = 'Actualizar gasto';
+          btnCancelEditExpense.classList.remove('hidden');
+          expenseForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      expensesList.querySelectorAll('[data-del-exp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-exp');
+          expenses = expenses.filter(e => e.id !== id);
+          saveAccounts();
+          renderAccountsAll();
+          showToast('Gasto eliminado');
+        });
+      });
+    }
+
+    function renderParticipants() {
+      participantsList.innerHTML = participants.map(p => `
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-extrabold text-stone-800">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-stone-500">${escapeHtml(p.family || 'Sin familia')}</p>
+            </div>
+            <button type="button" data-del-person="${p.id}" class="text-xs text-stone-400 hover:text-red-600 p-1" title="Quitar">✕</button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <button type="button" data-toggle-alcohol="${p.id}" class="px-2.5 py-1 rounded-lg font-bold border transition ${p.alcohol ? 'bg-purple-50 text-purple-800 border-purple-200' : 'bg-stone-50 text-stone-500 border-stone-200'}">
+              ${p.alcohol ? '🍷 Toma alcohol' : '🚫 Sin alcohol'}
+            </button>
+            <select data-change-weight="${p.id}" class="px-2 py-1 rounded-lg font-bold border border-stone-200 bg-stone-50 text-stone-700">
+              <option value="1" ${Number(p.weight) === 1 ? 'selected' : ''}>Peso: 1 (Ticket completo)</option>
+              <option value="0.5" ${Number(p.weight) === 0.5 ? 'selected' : ''}>Peso: 0.5 (Medio ticket)</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+
+      participantsList.querySelectorAll('[data-toggle-alcohol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = participants.find(x => x.id === btn.getAttribute('data-toggle-alcohol'));
+          if (p && p.type === 'adult') {
+            p.alcohol = !p.alcohol;
+            saveAccounts();
+            renderAccountsAll();
+          } else {
+            showToast('Los niños no consumen alcohol');
+          }
+        });
+      });
+
+      participantsList.querySelectorAll('[data-change-weight]').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const p = participants.find(x => x.id === sel.getAttribute('data-change-weight'));
+          if (p) {
+            p.weight = parseFloat(e.target.value);
+            saveAccounts();
+            renderAccountsAll();
+          }
+        });
+      });
+
+      participantsList.querySelectorAll('[data-del-person]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (participants.length <= 2) {
+            showToast('Debe haber al menos 2 personas');
+            return;
+          }
+          const id = btn.getAttribute('data-del-person');
+          participants = participants.filter(x => x.id !== id);
+          saveAccounts();
+          renderAccountsAll();
+          showToast('Participante eliminado');
+        });
+      });
+    }
+
+    function renderAccountsAll() {
+      renderAccountsSummary();
+      renderExpenseFormOptions();
+      renderTickets();
+      renderExpensesList();
+      renderParticipants();
+    }
+
+    function switchAccountSubTab(sub) {
+      const map = [
+        { k: 'tickets', b: subTabTickets, v: subViewTickets },
+        { k: 'expenses', b: subTabExpenses, v: subViewExpenses },
+        { k: 'people', b: subTabPeople, v: subViewPeople }
+      ];
+      map.forEach(item => {
+        if (item.k === sub) {
+          item.v.classList.remove('hidden');
+          item.b.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+          item.b.classList.remove('text-stone-600');
+        } else {
+          item.v.classList.add('hidden');
+          item.b.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+          item.b.classList.add('text-stone-600');
+        }
+      });
+    }
+
+    subTabTickets.addEventListener('click', () => switchAccountSubTab('tickets'));
+    subTabExpenses.addEventListener('click', () => switchAccountSubTab('expenses'));
+    subTabPeople.addEventListener('click', () => switchAccountSubTab('people'));
+
+    ticketModePerson.addEventListener('click', () => {
+      ticketMode = 'person';
+      ticketModePerson.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+      ticketModePerson.classList.remove('text-stone-600');
+      ticketModeFamily.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+      ticketModeFamily.classList.add('text-stone-600');
+      renderTickets();
+    });
+
+    ticketModeFamily.addEventListener('click', () => {
+      ticketMode = 'family';
+      ticketModeFamily.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+      ticketModeFamily.classList.remove('text-stone-600');
+      ticketModePerson.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+      ticketModePerson.classList.add('text-stone-600');
+      renderTickets();
+    });
+
+    expSplitRule.addEventListener('change', (e) => {
+      customSplitBox.classList.toggle('hidden', e.target.value !== 'custom');
+    });
+
+    btnCancelEditExpense.addEventListener('click', () => {
+      editExpenseId.value = '';
+      expenseForm.reset();
+      customSplitBox.classList.add('hidden');
+      expenseFormTitle.textContent = '➕ Cargar nuevo gasto';
+      btnSubmitExpense.textContent = 'Guardar gasto';
+      btnCancelEditExpense.classList.add('hidden');
+    });
+
+    expenseForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const desc = expDesc.value.trim();
+      const amount = parseFloat(expAmount.value);
+      const paidBy = expPaidBy.value;
+      const rule = expSplitRule.value;
+      const customIds = rule === 'custom'
+        ? Array.from(customSplitCheckboxes.querySelectorAll('.custom-split-cb:checked')).map(cb => cb.value)
+        : [];
+      if (!desc || !amount || amount <= 0) return;
+
+      const existingId = editExpenseId.value;
+      if (existingId) {
+        const idx = expenses.findIndex(x => x.id === existingId);
+        if (idx !== -1) {
+          expenses[idx] = { id: existingId, desc, amount, paidBy, rule, customIds };
+        }
+        editExpenseId.value = '';
+        expenseFormTitle.textContent = '➕ Cargar nuevo gasto';
+        btnSubmitExpense.textContent = 'Guardar gasto';
+        btnCancelEditExpense.classList.add('hidden');
+        showToast('Gasto actualizado');
+      } else {
+        expenses.unshift({ id: 'exp-' + Date.now(), desc, amount, paidBy, rule, customIds });
+        showToast('Gasto agregado');
+      }
+      expenseForm.reset();
+      customSplitBox.classList.add('hidden');
+      saveAccounts();
+      renderAccountsAll();
+    });
+
+    addPersonForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newPersonName').value.trim();
+      const family = document.getElementById('newPersonFamily').value.trim() || 'Grupo';
+      const type = document.getElementById('newPersonType').value;
+      const weight = parseFloat(document.getElementById('newPersonWeight').value);
+      const alcohol = type === 'adult' && document.getElementById('newPersonAlcohol').checked;
+      if (!name) return;
+
+      participants.push({
+        id: 'p-' + Date.now(),
+        name,
+        family,
+        type,
+        alcohol,
+        weight
+      });
+      addPersonForm.reset();
+      saveAccounts();
+      renderAccountsAll();
+      showToast('Participante agregado');
+    });
+
+    loadAccounts();
+    renderAccountsAll();
+  </script>
+
+  <!-- ==================== SINCRONIZACIÓN EN TIEMPO REAL ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 👇 PEGÁ ACÁ TU CONFIGURACIÓN DE FIREBASE CUANDO LA CREES (ver guia_nube_tiempo_real.md)
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBogVo-LPjArCL_mYJPRfHauxykuYVxMa4",
+      authDomain: "fin-de-anio-comarca.firebaseapp.com",
+      projectId: "fin-de-anio-comarca",
+      storageBucket: "fin-de-anio-comarca.firebasestorage.app",
+      messagingSenderId: "904168775831",
+      appId: "1:904168775831:web:6b7b0109b53b9831f2c9d2"
+    };
+
+    const syncDot = document.getElementById('syncDot');
+    const syncText = document.getElementById('syncText');
+    const setSyncStatus = (online, text) => {
+      if (!syncDot || !syncText) return;
+      syncDot.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-300' : 'bg-amber-300'}`;
+      syncText.textContent = text;
+    };
+
+    const hasEnvConfig = typeof __firebase_config !== 'undefined';
+    const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : MANUAL_FIREBASE_CONFIG;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'fin-anio-campo-uy';
+
+    if (firebaseConfig) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const initAuth = async () => {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          return auth.currentUser;
+        };
+
+        const user = await initAuth();
+        if (user) {
+          const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'estado', 'compartido');
+          let isRemoteUpdate = false;
+
+          // Guardar en la nube cada vez que alguien modifica algo
+          const origSaveItems = window.saveItems;
+          const origSaveAccounts = window.saveAccounts;
+
+          const pushState = async () => {
+            if (isRemoteUpdate || !auth.currentUser) return;
+            try {
+              await setDoc(sharedDocRef, {
+                items,
+                participants,
+                expenses,
+                updatedAt: Date.now()
+              }, { merge: true });
+            } catch (err) {
+              console.error('Error al sincronizar:', err);
+              setSyncStatus(false, 'Error al guardar en la nube');
+            }
+          };
+
+          saveItems = () => {
+            if (typeof origSaveItems === 'function') origSaveItems();
+            pushState();
+          };
+          saveAccounts = () => {
+            if (typeof origSaveAccounts === 'function') origSaveAccounts();
+            pushState();
+          };
+
+          // Escuchar cambios en vivo de otros celulares
+          onSnapshot(sharedDocRef, (snap) => {
+            if (!snap.exists()) {
+              pushState();
+              return;
+            }
+            const data = snap.data();
+            isRemoteUpdate = true;
+            if (Array.isArray(data.items) && data.items.length > 0) {
+              items = data.items;
+              updateProgress();
+              renderCategoryFilters();
+              renderList();
+            }
+            if (Array.isArray(data.participants) && data.participants.length > 0) {
+              participants = data.participants;
+            }
+            if (Array.isArray(data.expenses)) {
+              expenses = data.expenses;
+            }
+            renderAccountsAll();
+            isRemoteUpdate = false;
+            setSyncStatus(true, 'Sincronizado en vivo');
+          }, (err) => {
+            console.error('Error escuchando cambios:', err);
+            setSyncStatus(false, 'Sin conexión en vivo');
+          });
+        }
+      } catch (e) {
+        console.error('Error inicializando nube:', e);
+        setSyncStatus(false, 'Modo local (error de config)');
+      }
+    }
+  </script>
+</body>
+</html>
